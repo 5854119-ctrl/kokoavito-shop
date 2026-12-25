@@ -652,23 +652,77 @@
     .spec-k { color: var(--muted); font-weight: 600; }
     .spec-v { color: var(--ink); font-weight: 700; text-align: right; }
 
-    .avito-link-btn {
-      margin-top: 12px;
+    .mp-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mp-btn {
       width: 100%;
-      height: 44px;
-      border-radius: var(--radius-pill);
-      border: 1.5px solid var(--blue-bright);
-      background: var(--surface);
-      color: var(--blue);
+      height: 48px;
+      border-radius: 16px;
+      border: none;
       font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 14.5px;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
+      justify-content: space-between;
+      padding: 0 16px 0 12px;
       text-decoration: none;
       cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .mp-btn:active { transform: scale(0.985); }
+    .mp-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mp-btn-arrow {
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 0.92;
+    }
+    /* Фирменный стиль Авито */
+    .mp-btn.avito {
+      background: linear-gradient(135deg, #00AAFF 0%, #0088E8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 170, 255, 0.28);
+    }
+    .mp-icon-avito {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    /* Фирменный стиль Wildberries / WB Ресейл */
+    .mp-btn.wb {
+      background: linear-gradient(135deg, #7B1FA2 0%, #A91D8A 55%, #CB11AB 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(169, 29, 138, 0.30);
+    }
+    .mp-icon-wb {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #FFFFFF;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .detail-bottom {
@@ -1628,7 +1682,35 @@
             <div class="spec-row"><span class="spec-k">Замеры</span><span class="spec-v">${p.measurements}</span></div>
           </div>
 
-          ${p.avitoUrl ? `<a class="avito-link-btn" href="${p.avitoUrl}" target="_blank" rel="noopener">Оформить заказ на Авито ↗</a>` : ''}
+          ${(p.avitoUrl || p.wbUrl) ? `
+            <div class="mp-actions">
+              ${p.avitoUrl ? `
+                <a class="mp-btn avito" href="${p.avitoUrl}" target="_blank" rel="noopener" data-ext-url="${p.avitoUrl}">
+                  <span class="mp-btn-left">
+                    <span class="mp-icon-avito" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <circle cx="8.2" cy="8.2" r="4.2" fill="#965EEB"/>
+                        <circle cx="16.8" cy="7.4" r="2.7" fill="#04E061"/>
+                        <circle cx="8.6" cy="16.8" r="2.9" fill="#FF4053"/>
+                        <circle cx="16.2" cy="15.8" r="4.8" fill="#00AAFF"/>
+                      </svg>
+                    </span>
+                    <span>Купить на Авито</span>
+                  </span>
+                  <span class="mp-btn-arrow">↗</span>
+                </a>
+              ` : ''}
+              ${p.wbUrl ? `
+                <a class="mp-btn wb" href="${p.wbUrl}" target="_blank" rel="noopener" data-ext-url="${p.wbUrl}">
+                  <span class="mp-btn-left">
+                    <span class="mp-icon-wb" aria-hidden="true">WB</span>
+                    <span>Купить на WB Ресейл</span>
+                  </span>
+                  <span class="mp-btn-arrow">↗</span>
+                </a>
+              ` : ''}
+            </div>
+          ` : ''}
         </div>
         <div class="detail-bottom">
           <div class="detail-price-box">
@@ -1653,6 +1735,15 @@
         if (state.cart.has(p.id)) openCart();
         else toggleCart(p.id);
       };
+      document.querySelectorAll('#detailContent [data-ext-url]').forEach(link => {
+        link.onclick = e => {
+          const u = link.getAttribute('data-ext-url');
+          if (u && tg?.openLink) {
+            e.preventDefault();
+            tg.openLink(u);
+          }
+        };
+      });
     }
 
     function openCart() {
