@@ -634,6 +634,12 @@
       border: 1px solid var(--line);
       white-space: pre-line;
     }
+    .detail-desc a.tg-mention {
+      color: #1e6bff;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
     .specs-card {
       background: var(--surface);
       border-radius: var(--radius-md);
@@ -1670,7 +1676,7 @@
             ${p.isNew ? `<span class="detail-tag warm">Новинка</span>` : ''}
           </div>
           <div class="section-h">Описание</div>
-          <div class="detail-desc">${p.description}</div>
+          <div class="detail-desc">${formatDescHtml(p.description)}</div>
 
           <div class="section-h">Характеристики</div>
           <div class="specs-card">
@@ -1744,6 +1750,26 @@
           }
         };
       });
+      document.querySelectorAll('#detailContent [data-tg-url]').forEach(link => {
+        link.onclick = e => {
+          const u = link.getAttribute('data-tg-url');
+          if (u && tg?.openTelegramLink) {
+            e.preventDefault();
+            tg.openTelegramLink(u);
+          }
+        };
+      });
+    }
+
+    function formatDescHtml(raw) {
+      const safe = String(raw || '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return safe.replace(/@kokoroleva/gi, m =>
+        `<a class="tg-mention" href="https://t.me/kokoroleva" target="_blank" rel="noopener" data-tg-url="https://t.me/kokoroleva">${m}</a>`
+      );
     }
 
     function openCart() {
