@@ -75,6 +75,13 @@
       justify-content: space-between;
       gap: 10px;
     }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
     .brand {
       display: flex;
       flex-direction: column;
@@ -82,7 +89,7 @@
     }
     .brand-title {
       font-family: 'Unbounded', 'Manrope', sans-serif;
-      font-size: 18px;
+      font-size: 16.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
       white-space: nowrap;
@@ -349,20 +356,34 @@
       flex-direction: column;
       flex: 1;
     }
-    .card-meta-pill {
-      display: inline-block;
-      align-self: flex-start;
-      background: var(--surface-soft);
-      color: var(--blue-deep);
+    .card-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 7px;
+      min-height: 22px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
-      border-radius: 8px;
-      margin-bottom: 6px;
+      border-radius: 999px;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .meta-pill.size {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+    .meta-pill.brand {
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
     }
     .card-title {
       font-size: 13.5px;
@@ -929,6 +950,127 @@
       cursor: pointer;
     }
 
+    /* Боковое меню каталога */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 27, 58, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      justify-content: flex-start;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      width: 82%;
+      max-width: 310px;
+      height: 100%;
+      background: var(--bg);
+      box-shadow: 10px 0 32px rgba(12, 27, 58, 0.22);
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+    .drawer-head {
+      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 70%, #3B82F6 100%);
+      color: #fff;
+      padding: 18px 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-head-title {
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .drawer-head-sub {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.84);
+      margin-top: 2px;
+    }
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 24px;
+    }
+    .drawer-section-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      padding: 8px 8px 6px;
+    }
+    .drawer-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .drawer-item:hover { background: rgba(37, 99, 235, 0.08); }
+    .drawer-item.active {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 12px var(--blue-glow);
+    }
+    .drawer-count {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--blue-deep);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .drawer-item.active .drawer-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-color: transparent;
+    }
+    .drawer-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 10px 6px;
+    }
+
     .toast {
       position: fixed;
       top: 16px;
@@ -954,9 +1096,14 @@
     <div id="view-catalog" class="view active">
       <header class="topbar">
         <div class="topbar-row">
-          <div class="brand">
-            <div class="brand-title" id="shopTitle">Юлия Ресейл</div>
-            <div class="brand-sub" id="shopSub">Отборные вещи · Авито и Telegram</div>
+          <div class="topbar-left">
+            <button class="icon-btn" id="btnOpenMenu" title="Меню каталога" aria-label="Меню каталога" style="flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
+            <div class="brand">
+              <div class="brand-title" id="shopTitle">Юлия Ресейл</div>
+              <div class="brand-sub" id="shopSub">Отборные вещи · Авито и Telegram</div>
+            </div>
           </div>
           <div class="topbar-actions">
             <button class="icon-btn" id="btnDmTop" title="Написать в личку" aria-label="Написать в личку">
@@ -985,7 +1132,7 @@
       </div>
 
       <div class="promo-strip">
-        <span>✨ −10% от 2 вещей</span>
+        <span>✨ −3% от 2 вещей</span>
         <span style="white-space:nowrap;">📦 Авито / СДЭК</span>
       </div>
 
@@ -1031,6 +1178,20 @@
     </div>
   </div>
 
+  <!-- БОКОВОЕ МЕНЮ КАТАЛОГА -->
+  <div class="drawer-backdrop" id="menuDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-head-title">Каталог</div>
+          <div class="drawer-head-sub">Разделы магазина</div>
+        </div>
+        <button class="drawer-close" id="btnCloseMenu" aria-label="Закрыть меню">✕</button>
+      </div>
+      <div class="drawer-body" id="menuDrawerBody"></div>
+    </div>
+  </div>
+
   <!-- ШТОРКА ФИЛЬТРОВ -->
   <div class="modal-backdrop" id="filterModal">
     <div class="sheet">
@@ -1070,8 +1231,8 @@
       shopTitle: 'Юлия Ресейл',
       shopSub: 'Отборные вещи · Авито и Telegram',
       sellerTelegram: 'Kokoroleva',    // заказы в личку @Kokoroleva
-      multiDiscountThreshold: 2,       // от 2 вещей — скидка 10%
-      multiDiscountPercent: 10,
+      multiDiscountThreshold: 2,       // от 2 вещей — скидка 3%
+      multiDiscountPercent: 3,
       apiUrl: 'https://script.google.com/macros/s/AKfycbz3ybocVVTySJIQMhL6pHiPAqtKpzVbqO0ns5nCVilpdYpi5MdfO56H4y-n25bQpYM0/exec'
     };
 
@@ -1337,7 +1498,10 @@
               </button>
             </div>
             <div class="card-body">
-              <span class="card-meta-pill">${p.size} · ${p.brand}</span>
+              <div class="card-meta-pills">
+                ${p.size ? `<span class="meta-pill size">${p.size}</span>` : ''}
+                ${p.brand ? `<span class="meta-pill brand">${p.brand}</span>` : ''}
+              </div>
               <div class="card-title">${p.title}</div>
               <div class="price-row">
                 <span class="price-now">${fmtPrice(p.price)}</span>
@@ -1444,7 +1608,7 @@
           ` : ''}
         </div>
         <div class="detail-sheet">
-          <div class="detail-brand">${p.brand} · арт. ${p.id}</div>
+          <div class="detail-brand">${p.brand ? `${p.brand} · арт. ${p.id}` : `арт. ${p.id}`}</div>
           <h1 class="detail-name">${p.title}</h1>
           <div class="detail-tags">
             <span class="detail-tag">Размер: ${p.size}</span>
@@ -1618,7 +1782,83 @@
       renderBadges();
     }
 
+    function renderMenuDrawer() {
+      const inStock = state.products.filter(p => p.inStock !== false);
+      const counts = {};
+      inStock.forEach(p => {
+        const c = p.category || 'Другое';
+        counts[c] = (counts[c] || 0) + 1;
+      });
+      const cats = Object.keys(counts);
+      const body = document.getElementById('menuDrawerBody');
+      body.innerHTML = `
+        <div class="drawer-section-label">Категории</div>
+        <button class="drawer-item ${state.category === 'Все' && !state.onlyFavs ? 'active' : ''}" data-menu-cat="Все">
+          <span>Все товары</span>
+          <span class="drawer-count">${inStock.length}</span>
+        </button>
+        ${cats.map(c => `
+          <button class="drawer-item ${state.category === c && !state.onlyFavs ? 'active' : ''}" data-menu-cat="${c}">
+            <span>${c}</span>
+            <span class="drawer-count">${counts[c]}</span>
+          </button>
+        `).join('')}
+        <div class="drawer-divider"></div>
+        <div class="drawer-section-label">Быстрый доступ</div>
+        <button class="drawer-item ${state.onlyFavs ? 'active' : ''}" id="menuFavBtn">
+          <span>♥ Избранное</span>
+          <span class="drawer-count">${state.favs.size}</span>
+        </button>
+        <button class="drawer-item" id="menuCartBtn">
+          <span>🛍 Корзина</span>
+          <span class="drawer-count">${state.cart.size}</span>
+        </button>
+        <button class="drawer-item" id="menuDmBtn">
+          <span>✉ Написать @${CONFIG.sellerTelegram}</span>
+        </button>
+      `;
+      body.querySelectorAll('[data-menu-cat]').forEach(btn => {
+        btn.onclick = () => {
+          state.onlyFavs = false;
+          state.category = btn.dataset.menuCat;
+          state.subcategory = 'Все';
+          closeMenuDrawer();
+          switchView('catalog');
+          renderAll();
+        };
+      });
+      document.getElementById('menuFavBtn').onclick = () => {
+        state.onlyFavs = true;
+        closeMenuDrawer();
+        switchView('catalog');
+        renderAll();
+      };
+      document.getElementById('menuCartBtn').onclick = () => {
+        closeMenuDrawer();
+        openCart();
+      };
+      document.getElementById('menuDmBtn').onclick = () => {
+        closeMenuDrawer();
+        const url = `https://t.me/${CONFIG.sellerTelegram}`;
+        if (tg?.openTelegramLink) tg.openTelegramLink(url);
+        else window.open(url, '_blank');
+      };
+    }
+
+    function openMenuDrawer() {
+      renderMenuDrawer();
+      document.getElementById('menuDrawer').classList.add('open');
+    }
+    function closeMenuDrawer() {
+      document.getElementById('menuDrawer').classList.remove('open');
+    }
+
     // Привязка событий
+    document.getElementById('btnOpenMenu').onclick = openMenuDrawer;
+    document.getElementById('btnCloseMenu').onclick = closeMenuDrawer;
+    document.getElementById('menuDrawer').onclick = e => {
+      if (e.target.id === 'menuDrawer') closeMenuDrawer();
+    };
     document.getElementById('searchInput').oninput = e => { state.search = e.target.value; renderGrid(); };
     document.getElementById('btnFavView').onclick = () => { state.onlyFavs = !state.onlyFavs; renderAll(); };
     document.getElementById('btnCartView').onclick = openCart;
